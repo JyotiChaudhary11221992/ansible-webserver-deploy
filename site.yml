@@ -1,0 +1,46 @@
+---
+- name: Install and start Apache2 on apache_servers
+  hosts: apache_servers
+  become: true
+  tasks:
+    - name: Install Apache2 (Debian/Ubuntu)
+      apt:
+        name: apache2
+        state: present
+        update_cache: yes
+      when: ansible_os_family == "Debian"
+
+    - name: Install httpd (RHEL/Amazon Linux)
+      yum:
+        name: httpd
+        state: present
+      when: ansible_os_family == "RedHat"
+
+    - name: Ensure Apache2/httpd is running and enabled
+      service:
+        name: "{{ 'apache2' if ansible_os_family == 'Debian' else 'httpd' }}"
+        state: started
+        enabled: true
+
+- name: Install and start nginx on nginx_servers
+  hosts: nginx_servers
+  become: true
+  tasks:
+    - name: Install nginx (Debian/Ubuntu)
+      apt:
+        name: nginx
+        state: present
+        update_cache: yes
+      when: ansible_os_family == "Debian"
+
+    - name: Install nginx (RHEL/Amazon Linux)
+      yum:
+        name: nginx
+        state: present
+      when: ansible_os_family == "RedHat"
+
+    - name: Ensure nginx is running and enabled
+      service:
+        name: nginx
+        state: started
+        enabled: true
